@@ -1,0 +1,23 @@
+{
+  "_説明": "FCの予定はここに書きます。date=日付(YYYY-MM-DD)、time=開始、end=終了(任意)、place=場所(任意)、memo=メモ(任意)。repeat に \"weekly\" を入れると毎週くり返し(until で終了日を指定できます)。sample: true の予定には「例」と表示されます。不要になったら消してください。",
+  "events": [
+    {
+      "title": "FCミーティング",
+      "date": "2026-12-12",
+      "time": "21:00",
+      "end": "22:00",
+      "place": "FCハウス",
+      "memo": "2ヶ月に一度の定例。やりたいことを持ち寄りましょう",
+      "sample": true
+    },
+    {
+      "title": "まったりルーレット会",
+      "date": "2026-12-04",
+      "time": "22:00",
+      "place": "FCハウス前集合",
+      "repeat": "weekly",
+      "until": "2027-03-31",
+      "sample": true
+    }
+  ]
+}

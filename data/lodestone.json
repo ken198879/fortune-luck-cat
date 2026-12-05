@@ -1,0 +1,112 @@
+{
+  "updatedAt": 1796493292612,
+  "maintenance": [
+    {
+      "title": "全ワールド メンテナンス作業のお知らせ(12/1)",
+      "start": 1796104800000,
+      "end": 1796119200000,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/news/detail/f8176837f964270480a0491fefc6be47842ed8a8",
+      "game": true
+    },
+    {
+      "title": "モグステーション メンテナンス作業のお知らせ(12/1)",
+      "start": 1796108400000,
+      "end": 1796112000000,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/news/detail/e1fb15b5bf7ad46d4782ca268e4396f94354a1d0",
+      "game": false
+    },
+    {
+      "title": "オセアニアデータセンター移設に伴う全ワールドメンテナンス作業のお知らせ(12/7-8)",
+      "start": 1796637600000,
+      "end": 1796724000000,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/news/detail/64b410de466681913511d92615aa0ab8ca21339e",
+      "game": true
+    },
+    {
+      "title": "コンパニオンアプリ メンテナンス作業のお知らせ(12/7-8)",
+      "start": 1796637600000,
+      "end": 1796724000000,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/news/detail/cc3043e5cd485b19b19976734d4f8d13a549b106",
+      "game": false
+    },
+    {
+      "title": "Lodestone メンテナンス作業のお知らせ(12/7-8)",
+      "start": 1796641200000,
+      "end": 1796702400000,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/news/detail/93fbe17a7e2e58b7102a268c5c134ac05bf34d14",
+      "game": false
+    }
+  ],
+  "events": [
+    {
+      "title": "「FANTASIAN Neo Dimension」コラボレーションアイテム再販開始！",
+      "start": 1796371200000,
+      "end": 1806822000000,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/topics/detail/93d11516a58bdf79d5f624c1c834cf2e08a3fccd",
+      "open": false
+    },
+    {
+      "title": "「EVERCOLD 7-inch Vinyl Single」 予約開始！",
+      "start": 1802185200000,
+      "end": null,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/topics/detail/9217f5b00f38e8d091bfc1b191b5eb49c1320909",
+      "open": false
+    },
+    {
+      "title": "「第94回 FFXIV PLL」12月4日（金）、放送迫る！",
+      "start": 1796310000000,
+      "end": null,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/topics/detail/191309a4484918ca450c38bd5f554b1bc3f23f42",
+      "open": false
+    },
+    {
+      "title": "マウント「でぶ黒チョコボ」が当たる！Xフォロー＆RPキャンペーン 第2弾実施！",
+      "start": 1794841200000,
+      "end": 1796050740000,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/topics/detail/d7e2ea535f5f4064952bcd93d0e284de48d2c20b",
+      "open": false
+    },
+    {
+      "title": "エオルゼアカフェで「星芒祭」「降神祭」イベント実施決定！",
+      "start": 1797260400000,
+      "end": 1801407540000,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/topics/detail/06cab388bfecf85e8ee161c92e02e2bde10eb50e",
+      "open": false
+    },
+    {
+      "title": "「モグモグ★コレクション ～天文に至る路 Part2～」12月1日（火）スタート！",
+      "start": 1796050800000,
+      "end": null,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/topics/detail/479290132698ed3804031f11a016a46d516db018",
+      "open": false
+    },
+    {
+      "title": "「第94回 FFXIV PLL」12月4日（金）放送決定！",
+      "start": 1796310000000,
+      "end": null,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/topics/detail/24840cb713392c9615cf58fde06dbd8f940a16e8",
+      "open": false
+    },
+    {
+      "title": "マウント「初代でぶチョコボ」が当たる！Xフォロー＆RPキャンペーン 第1弾実施！",
+      "start": 1794841200000,
+      "end": 1796050740000,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/topics/detail/fe7427cabf032048c807a9376f34111b72efe8e8",
+      "open": false
+    },
+    {
+      "title": "闘獣練ランキング「シーズン1」は12月1日（火）13:59頃まで＆「シーズン2」開始日決定！",
+      "start": 1796101140000,
+      "end": null,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/topics/detail/59e4b306e8d668117aa078ae14768bb4b89ada9a",
+      "open": false
+    },
+    {
+      "title": "『白銀のワンダラー』への冒険準備キャンペーン開催！",
+      "start": null,
+      "end": null,
+      "url": "https://jp.finalfantasyxiv.com/lodestone/topics/detail/7e1c4366a70f9070b2019984e78988a177a1853a",
+      "open": true
+    }
+  ]
+}

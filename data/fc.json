@@ -1,0 +1,5 @@
+{
+  "_説明": "FCの基本設定。founded = FC設立日時(日本時間)、houseEligibleHours = 設立から何時間後にFCハウスの申し込みが可能になるか。",
+  "founded": "2026-11-30 22:00",
+  "houseEligibleHours": 720
+}

@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FC支援端末</title>
+<meta name="description" content="FF14 フリーカンパニー(Masamune)のメンバー用ツール。リセット時刻、ハウジング抽選、メンテナンス、イベントカレンダー。">
+<meta name="theme-color" content="#c9c4ad">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23c9c4ad'/%3E%3Crect x='3' y='3' width='26' height='26' fill='none' stroke='%233b3932' stroke-width='2'/%3E%3Cpath d='M16 7l6 9-6 9-6-9z' fill='%233b3932'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#c9c4ad;--panel:#d7d2bb;--paper:#ebe6d0;--ink:#3b3932;--mute:#6f6b5a;--soft:#a9a48d;--line:rgba(59,57,50,.35);
+  --red:#9c3a2c;--redbg:#8e3226;--fc:#3f6f5e;--evt:#3b3932;--cyc:#7b7765;
+  --mono:"Share Tech Mono","Zen Kaku Gothic New",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:4.2rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;font-size:15px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(59,57,50,.16) 1px,transparent 1.2px);background-size:22px 22px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(59,57,50,.05) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 16px}
+
+/* ---------- 起動シーケンス ---------- */
+#boot{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:var(--mono);transition:opacity .45s}
+#boot.out{opacity:0;pointer-events:none}
+#boot pre{margin:0;font:inherit;font-size:14px;line-height:1.7;min-width:min(30rem,88vw);white-space:pre-wrap}
+#boot .bar{height:4px;background:var(--ink);width:0;transition:width .9s linear;margin-top:.6rem}
+#boot small{display:block;color:var(--mute);margin-top:.8rem;font-size:11px;letter-spacing:.12em}
+
+/* ---------- ヘッダー ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(201,196,173,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--ink)}
+.hd{display:flex;align-items:center;gap:1rem;min-height:3.4rem;flex-wrap:wrap;padding:.35rem 0}
+.brand{display:flex;flex-direction:column;line-height:1.15;text-decoration:none;margin-right:auto}
+.brand b{font-family:var(--mono);font-size:1.3rem;font-weight:400;letter-spacing:.08em}
+.brand b::before{content:"◆ ";font-size:.8em}
+.brand small{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;color:var(--mute)}
+nav{margin-left:auto}
+nav ul{display:flex;gap:.25rem;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav a{position:relative;display:block;text-decoration:none;font-size:.85rem;letter-spacing:.08em;padding:.3rem .8rem .3rem 1.3rem;overflow:hidden;isolation:isolate}
+nav a::before{content:"";position:absolute;left:.45rem;top:50%;width:.4rem;height:.4rem;margin-top:-.2rem;background:var(--ink);transition:background .2s}
+nav a::after{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .22s ease;z-index:-1}
+nav a:hover,nav a.on{color:var(--paper)}
+nav a:hover::before,nav a.on::before{background:var(--paper)}
+nav a:hover::after,nav a.on::after{transform:scaleX(1)}
+
+/* ---------- 共通パネル ---------- */
+.panel{position:relative;background:var(--panel);border:1px solid var(--ink);padding:0 1rem .85rem;min-width:0}
+.panel::after{content:"";position:absolute;right:-1px;bottom:-1px;width:.8rem;height:.8rem;background:linear-gradient(135deg,transparent 50%,var(--ink) 50%)}
+.panel>h2{margin:0 -1rem .7rem;padding:.3rem 1rem;background:var(--ink);color:var(--paper);font-family:var(--mono);font-weight:400;font-size:.82rem;letter-spacing:.16em;display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.panel>h2::before{content:"■";font-size:.7em;color:var(--soft)}
+.panel>h2 .sub{margin-left:auto;color:var(--soft);font-size:.72rem;letter-spacing:.06em}
+.panel>h2 a.sub:hover{color:var(--paper)}
+section{margin:1.1rem 0}
+.sec-title{display:flex;align-items:center;gap:.8rem;margin:2rem 0 .8rem;font-family:var(--mono);font-size:1.05rem;letter-spacing:.2em;font-weight:400}
+.sec-title::after{content:"";flex:1;height:1px;background:var(--ink);opacity:.5}
+.sec-title span{color:var(--mute);font-size:.75rem;letter-spacing:.1em}
+.note{color:var(--mute);font-size:.78rem}
+.empty{color:var(--mute);font-size:.85rem;padding:.25rem 0}
+
+/* ---------- メンテ警告帯 ---------- */
+.mbanner{display:none;margin-top:.9rem;background:repeating-linear-gradient(135deg,var(--redbg) 0 .55rem,#7c2a20 .55rem 1.1rem);border:1px solid var(--ink);color:var(--paper);padding:.45rem 1rem;font-weight:700;gap:.4rem 1.2rem;flex-wrap:wrap;align-items:baseline;animation:pulse 2.4s ease-in-out infinite;text-decoration:none}
+.mbanner.on{display:flex}
+.mbanner .t{font-family:var(--mono);letter-spacing:.12em}
+.mbanner .r{margin-left:auto}
+@keyframes pulse{50%{filter:brightness(1.18)}}
+
+/* ---------- カウンター ---------- */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.55rem;margin-top:.9rem}
+.chip{position:relative;border:1px solid var(--ink);background:var(--panel);padding:.35rem .75rem .4rem;min-width:0}
+.chip::before{content:"";position:absolute;left:-1px;top:-1px;width:.5rem;height:.5rem;border-top:2px solid var(--ink);border-left:2px solid var(--ink)}
+.chip small{display:block;font-family:var(--mono);color:var(--mute);font-size:.66rem;letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip b{display:block;font-family:var(--mono);font-weight:400;font-size:1.35rem;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:.02em;line-height:1.25}
+.chip i{display:block;font-style:normal;font-size:.7rem;color:var(--mute);white-space:nowrap}
+.chip.inv{background:var(--ink);color:var(--paper)}
+.chip.inv small,.chip.inv i{color:var(--soft)}
+.soon{color:var(--red);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+
+/* ---------- FCハウス カウントダウン ---------- */
+.hcd{margin-top:.9rem}
+.hcd-grid{display:grid;grid-template-columns:auto 1fr;gap:.4rem 2rem;align-items:center}
+@media (max-width:700px){.hcd-grid{grid-template-columns:1fr}}
+.hcd-num{font-family:var(--mono);font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hcd-num small{font-size:.45em;letter-spacing:.1em;margin:0 .15em 0 .05em}
+.hcd .prog{height:10px;margin:.15rem 0 .3rem}
+.hcd.done{background:var(--ink);color:var(--paper)}
+.hcd.done .note,.hcd.done .kv .k{color:var(--soft)}
+.hcd.done .kv{border-color:var(--soft)}
+.hcd.done>h2{background:var(--paper);color:var(--ink)}
+
+/* ---------- 上段 3パネル ---------- */
+.top3{display:grid;grid-template-columns:1fr 1.1fr 1.2fr;gap:.8rem;margin-top:.9rem}
+@media (max-width:900px){.top3{grid-template-columns:1fr 1fr}.top3>:last-child{grid-column:1/-1}}
+@media (max-width:600px){.top3{grid-template-columns:1fr}.top3>:last-child{grid-column:auto}}
+.phase{font-size:1.45rem;font-weight:700;letter-spacing:.04em;line-height:1.2}
+.phase small{font-size:.7em;background:var(--ink);color:var(--paper);padding:0 .35rem;margin-left:.3rem;white-space:nowrap}
+.big{font-family:var(--mono);font-size:1.05rem;font-variant-numeric:tabular-nums;margin:.25rem 0 .45rem}
+.days{display:flex;gap:.2rem;margin:.3rem 0 .5rem}
+.days i{flex:1;height:.6rem;border:1px solid var(--ink);background:var(--ink);opacity:.28}
+.days i.r{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 4px)}
+.days i.past{opacity:1}
+.days i.now{opacity:1;background:var(--red);border-color:var(--red);animation:blink 1s steps(2) infinite}
+.alert{background:var(--red);color:var(--paper);padding:.3rem .6rem;font-size:.82rem;border-left:.3rem solid var(--ink);margin:.3rem 0}
+.kv{display:flex;flex-direction:column;gap:.12rem;font-size:.82rem;border-top:1px dashed var(--ink);padding-top:.4rem;margin-top:.3rem}
+.kv div{display:flex;justify-content:space-between;gap:.6rem}
+.kv .k{color:var(--mute)}
+.kv .k::before{content:"▸ "}
+.btnrow{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.55rem}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:.2rem .75rem;font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--paper);color:var(--ink)}
+.btn.g{background:transparent;color:var(--ink)}
+.btn.g:hover{background:var(--ink);color:var(--paper)}
+
+.item{border-bottom:1px dashed var(--soft);padding:.32rem 0}
+.item:last-child{border-bottom:0}
+.item .l1{display:flex;gap:.45rem;align-items:baseline;font-size:.78rem;color:var(--mute);font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.item .l2{font-size:.88rem;word-break:break-word}
+.item a{text-decoration:none}
+.item a:hover{background:var(--ink);color:var(--paper)}
+.tag{font-family:var(--mono);font-size:.66rem;padding:0 .4rem;border:1px solid currentColor;white-space:nowrap;letter-spacing:.04em}
+.tag.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tag.dash{border-style:dashed}
+.tag.m{background:var(--red);color:var(--paper);border-color:var(--red)}
+.tag.fc{background:var(--fc);color:var(--paper);border-color:var(--fc)}
+
+/* ---------- カレンダー ---------- */
+.calbar{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem}
+.calbar .ym{font-family:var(--mono);font-size:1.4rem;letter-spacing:.12em;min-width:7.5rem;text-align:center}
+.filters{display:flex;gap:.35rem;flex-wrap:wrap;margin-left:auto}
+.filters label{display:flex;align-items:center;gap:.35rem;font-size:.75rem;border:1px solid var(--ink);padding:.12rem .55rem;cursor:pointer;user-select:none;background:var(--paper)}
+.filters input{position:absolute;opacity:0;pointer-events:none}
+.filters label:has(input:not(:checked)){opacity:.45;background:transparent;text-decoration:line-through}
+.filters label:has(input:focus-visible){outline:2px solid var(--red)}
+.sw{display:inline-block;width:.65rem;height:.65rem;border:1px solid var(--ink)}
+.sw.maint{background:var(--red);border-color:var(--red)}
+.sw.fc{background:var(--fc);border-color:var(--fc)}
+.sw.event{background:var(--evt)}
+.sw.house{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 4px)}
+.sw.cycle{background:transparent;border-style:dashed}
+
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+.cal .wh{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-align:center;padding:.2rem 0;background:var(--ink);color:var(--paper);border-right:1px solid var(--soft)}
+.cal .wh.sun{color:#f0b7aa}.cal .wh.sat{color:#c3d6e4}
+.day{position:relative;min-height:6.6rem;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:.5rem .3rem .3rem;background:var(--paper);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;font:inherit;border-top:0;border-left:0}
+.day:hover{background:#f3efdc}
+.day.out{background:transparent;color:var(--mute)}
+.day.out .lb{opacity:.55}
+.day .num{font-family:var(--mono);font-size:.85rem;line-height:1;display:flex;align-items:center;gap:.3rem}
+.day.sun .num{color:var(--red)}
+.day.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.day.today .num b{background:var(--ink);color:var(--paper);padding:.05rem .3rem;font-weight:400}
+.day.sel{background:#e3dcc0;box-shadow:inset 0 0 0 2px var(--red)}
+.hs{position:absolute;left:0;right:0;top:0;height:4px}
+.hs.entry{background:var(--ink);opacity:.55}
+.hs.result{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 4px)}
+.hs.last{background:var(--red);opacity:1}
+.lb{display:block;font-size:.68rem;line-height:1.35;padding:0 .25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--evt)}
+.lb.event{background:rgba(59,57,50,.1)}
+.lb.event.cont{color:transparent;background:rgba(59,57,50,.1)}
+.lb.maint{border-color:var(--red);background:var(--red);color:var(--paper)}
+.lb.maint.minor{background:transparent;color:var(--red)}
+.lb.fc{border-color:var(--fc);background:var(--fc);color:var(--paper)}
+.lb.cycle{border-left:1px dashed var(--cyc);color:var(--mute)}
+.lb.more{border:0;color:var(--mute)}
+@media (max-width:640px){
+  .day{min-height:3.6rem;padding:.4rem .15rem .2rem}
+  .lb{font-size:0;height:4px;padding:0;border-left:0}
+  .lb.cycle,.lb.more,.lb.event.cont{display:none}
+  .lb.event{background:var(--evt)}
+}
+.detail{margin-top:.8rem}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.72rem;color:var(--mute);margin-top:.5rem}
+.legend span{display:flex;align-items:center;gap:.3rem}
+.legend i{display:inline-block;width:1.4rem;height:4px}
+
+/* ---------- チェックリスト ---------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.cl{list-style:none;margin:0;padding:0}
+.cl li{display:flex;align-items:center;gap:.6rem;border-bottom:1px dashed var(--soft);padding:.32rem 0}
+.cl label{flex:1;display:flex;align-items:center;gap:.6rem;cursor:pointer;min-width:0}
+.cl input{appearance:none;width:1.05rem;height:1.05rem;border:1px solid var(--ink);margin:0;flex:0 0 auto;background:var(--paper);display:grid;place-content:center;cursor:pointer}
+.cl input:checked{background:var(--ink)}
+.cl input:checked::after{content:"";width:.5rem;height:.5rem;background:var(--paper)}
+.cl input:checked+span{color:var(--mute);text-decoration:line-through}
+.cl .x{border:0;background:none;color:var(--mute);cursor:pointer;font-family:var(--mono);padding:0 .3rem}
+.cl .x:hover{color:var(--red)}
+.add{display:flex;gap:.4rem;margin-top:.55rem}
+.add input{flex:1;min-width:0;border:1px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font:inherit;font-size:.85rem}
+.prog{height:6px;border:1px solid var(--ink);margin:.1rem 0 .5rem;background:var(--paper)}
+.prog i{display:block;height:100%;background:var(--ink);width:0;transition:width .3s}
+
+/* ---------- 支援ユニット(通信ウィンドウ) ---------- */
+#pod{position:fixed;left:16px;bottom:16px;z-index:60;max-width:min(24rem,calc(100vw - 32px));background:var(--ink);color:var(--paper);border:1px solid var(--ink);box-shadow:4px 4px 0 rgba(59,57,50,.35);transform:translateY(140%);transition:transform .35s ease}
+#pod.on{transform:none}
+#pod .ph{display:flex;align-items:center;gap:.5rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;padding:.25rem .7rem;background:var(--paper);color:var(--ink)}
+#pod .ph button{margin-left:auto;border:0;background:none;cursor:pointer;font-family:var(--mono);padding:0 .2rem}
+#pod p{margin:0;padding:.55rem .8rem .65rem;font-size:.85rem;min-height:2.6rem}
+#pod p::after{content:"_";animation:blink 1s steps(2) infinite}
+
+footer{position:relative;z-index:1;margin-top:2.5rem;border-top:1px solid var(--ink);padding:1rem 0 5.5rem;font-size:.72rem;color:var(--mute)}
+footer .st{font-family:var(--mono)}
+footer .st::before{content:"▮ ";animation:blink 1s steps(2) infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="boot" aria-hidden="true"><div><pre id="boot-log"></pre><div class="bar" id="boot-bar"></div><small>CLICK TO SKIP</small></div></div>
+
+<header>
+  <div class="wrap hd">
+    <nav aria-label="セクション"><ul>
+      <li><a href="#status">ステータス</a></li>
+      <li><a href="#calendar">カレンダー</a></li>
+      <li><a href="#checklist">チェックリスト</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="status" aria-label="ステータス">
+    <a class="mbanner" id="mbanner" target="_blank" rel="noopener"><span class="t" id="mb-l"></span><span id="mb-m"></span><span class="r" id="mb-r"></span></a>
+
+    <div class="strip">
+      <div class="chip"><small>JST / 日本時間</small><b id="c-jst">--:--:--</b><i id="c-date">----</i></div>
+      <div class="chip inv"><small>ET / エオルゼア時間</small><b id="c-et">--:--</b><i id="c-etn">&nbsp;</i></div>
+      <div class="chip"><small>DAILY / デイリー</small><b id="c-d">--</b><i>毎日 0:00</i></div>
+      <div class="chip"><small>GC納品リセット</small><b id="c-gc">--</b><i>毎日 5:00</i></div>
+      <div class="chip"><small>WEEKLY / ウィークリー</small><b id="c-w">--</b><i>火曜 17:00</i></div>
+      <div class="chip"><small>ジャンボくじ抽選</small><b id="c-j">--</b><i>土曜 21:00</i></div>
+      <div class="chip"><small>ファッションチェック</small><b id="c-f">--</b><i id="c-fi">&nbsp;</i></div>
+    </div>
+
+    <div class="panel hcd" id="hcd"><h2><span id="hcd-title">FCハウス購入 申込可能まで</span> <span class="sub" id="hcd-sub"></span></h2>
+      <div class="hcd-grid">
+        <div><div class="hcd-num" id="hcd-num" aria-live="off">--</div><div class="note" id="hcd-at"></div></div>
+        <div><div class="prog" aria-hidden="true"><i id="hcd-bar"></i></div><div class="note" id="hcd-pct"></div><div class="kv" id="hcd-kv"></div></div>
+      </div>
+    </div>
+
+    <div class="top3">
+      <div class="panel" id="housing"><h2>ハウジング抽選 <a class="sub" href="https://ff14.dahliris.com/house-search/world/Masamune" target="_blank" rel="noopener">空き地検索 ↗</a></h2><div id="h-body"></div></div>
+      <div class="panel"><h2>これからの予定 <span class="sub">7日間</span></h2><div id="upcoming"></div></div>
+      <div class="panel"><h2>公式イベント <a class="sub" id="e-src" href="https://jp.finalfantasyxiv.com/lodestone/topics/" target="_blank" rel="noopener">Lodestone ↗</a></h2><div id="events"></div></div>
+    </div>
+  </section>
+
+  <h2 class="sec-title" id="calendar">CALENDAR <span>イベントカレンダー</span></h2>
+  <section class="panel" aria-label="イベントカレンダー">
+    <h2>予定表 <span class="sub">クリックで詳細</span></h2>
+    <div class="calbar">
+      <button class="btn g" id="cal-prev" type="button" aria-label="前の月">◀</button>
+      <span class="ym" id="cal-ym">----.--</span>
+      <button class="btn g" id="cal-next" type="button" aria-label="次の月">▶</button>
+      <button class="btn" id="cal-today" type="button">今日</button>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="cal" id="cal" role="grid"></div>
+    <div class="legend">
+      <span><i style="background:var(--ink);opacity:.55"></i>抽選 応募期間</span>
+      <span><i style="background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 4px)"></i>抽選 結果発表期間</span>
+      <span><i style="background:var(--red)"></i>抽選 最終日</span>
+    </div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <h2 class="sec-title" id="checklist">CHECKLIST <span>自分用チェックリスト(この端末に保存)</span></h2>
+  <section class="two" aria-label="チェックリスト">
+    <div class="panel"><h2>デイリー <span class="sub" id="cl-dn"></span></h2><div class="prog"><i id="cl-dp"></i></div><ul class="cl" id="cl-daily"></ul>
+      <form class="add" data-kind="daily"><input placeholder="項目を追加" aria-label="デイリーに項目を追加" maxlength="40"><button class="btn" type="submit">追加</button></form></div>
+    <div class="panel"><h2>ウィークリー <span class="sub" id="cl-wn"></span></h2><div class="prog"><i id="cl-wp"></i></div><ul class="cl" id="cl-weekly"></ul>
+      <form class="add" data-kind="weekly"><input placeholder="項目を追加" aria-label="ウィークリーに項目を追加" maxlength="40"><button class="btn" type="submit">追加</button></form></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="st" id="status-line">データ読み込み中…</div>
+    <p>メンテナンス・イベントは公式Lodestoneから自動取得しています。ハウジング抽選は周期からの自動計算のため、メンテなどでずれることがあります。正確な情報はゲーム内・公式サイトで確認してください。</p>
+    <p>当サイトはFF14のフリーカンパニーのメンバー用ツールで、非公式のファンサイトです。© SQUARE ENIX — FINAL FANTASY XIV は株式会社スクウェア・エニックスの登録商標です。</p>
+  </div>
+</footer>
+
+<div id="pod" role="status" aria-live="polite"><div class="ph"><span>◆ 支援ユニット</span><button type="button" id="pod-x" aria-label="閉じる">×</button></div><p id="pod-msg"></p></div>
+
+<script type="module">
+import * as T from "./assets/ff14time.js";
+const { H, D, MIN } = T;
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in props) {
+    if (k === "class") e.className = props[k];
+    else if (k.startsWith("data-") || k === "role" || k.startsWith("aria-")) e.setAttribute(k, props[k]);
+    else e[k] = props[k];
+  }
+  for (const c of kids) if (c != null) e.append(c);
+  return e;
+}
+const store = {
+  get(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+const link = (text, url) => url ? el("a", { href: url, target: "_blank", rel: "noopener" }, text) : text;
+
+/* ================= 起動シーケンス ================= */
+(function boot() {
+  const box = $("#boot");
+  let seen = false; try { seen = sessionStorage.getItem("lct:boot") === "1"; } catch {}
+  if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) { box.remove(); return; }
+  try { sessionStorage.setItem("lct:boot", "1"); } catch {}
+  const lines = ["> SYSTEM BOOT ......... OK", "> LINK: MASAMUNE / MANA ......... OK", "> LODESTONE FEED ......... SYNC", "> FREE COMPANY — 支援端末 起動"];
+  const log = $("#boot-log"); let i = 0;
+  const end = () => { box.classList.add("out"); setTimeout(() => box.remove(), 500); };
+  box.addEventListener("click", end);
+  requestAnimationFrame(() => { $("#boot-bar").style.width = "100%"; });
+  const t = setInterval(() => { log.textContent += lines[i++] + "\n"; if (i >= lines.length) { clearInterval(t); setTimeout(end, 350); } }, 230);
+})();
+
+/* ================= データ ================= */
+let lode = { maintenance: [], events: [], updatedAt: 0 }, fcList = [], loadErr = "";
+let fcConf = { founded: "2026-11-30 22:00", houseEligibleHours: 720 };
+async function load() {
+  const bust = "?t=" + Math.floor(Date.now() / 300000);
+  const get = async u => { const r = await fetch(u + bust, { cache: "no-cache" }); if (!r.ok) throw new Error(u); return r.json(); };
+  const [a, b, c] = await Promise.allSettled([get("data/lodestone.json"), get("data/fc-events.json"), get("data/fc.json")]);
+  if (c.status === "fulfilled") fcConf = { ...fcConf, ...c.value };
+  hcdDone = null;
+  loadErr = "";
+  if (a.status === "fulfilled") lode = a.value; else loadErr += "公式データ ";
+  if (b.status === "fulfilled") fcList = b.value.events || []; else loadErr += "FC予定 ";
+  renderAll();
+}
+
+/* ================= カウンター ================= */
+function tick() {
+  const n = Date.now(), p = T.parts(n);
+  $("#c-jst").textContent = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(n);
+  $("#c-date").textContent = `${p.y}.${String(p.mo).padStart(2, "0")}.${String(p.d).padStart(2, "0")} (${T.weekdayJa(p.wd)})`;
+  const et = T.eorzea(n);
+  $("#c-et").textContent = `${String(et.h).padStart(2, "0")}:${String(et.m).padStart(2, "0")}`;
+  $("#c-etn").textContent = et.h >= 6 && et.h < 18 ? "昼" : "夜";
+  const set = (id, ms, warn) => { const e = $(id); e.textContent = T.span(ms); e.className = ms < warn ? "soon" : ""; };
+  set("#c-d", T.nextDaily(n) - n, H);
+  set("#c-gc", T.nextGC(n) - n, H);
+  set("#c-w", T.nextWeekly(n) - n, 6 * H);
+  set("#c-j", T.nextJumbo(n) - n, H);
+  const f = T.fashion(n);
+  set("#c-f", f.until - n, f.judging ? 6 * H : 0);
+  $("#c-fi").textContent = f.judging ? "採点受付中・締切まで" : "次の採点開始まで";
+  renderBanner(n);
+  renderHouseCountdown(n);
+  if (T.dailyKey(n) !== ckDay || T.weeklyKey(n) !== ckWeek) renderChecklist();
+}
+
+/* ================= メンテ警告帯 ================= */
+function renderBanner(n) {
+  const m = lode.maintenance.find(x => x.game && x.end > n && x.start - n <= D);
+  const b = $("#mbanner");
+  if (!m) { b.classList.remove("on"); return; }
+  const run = m.start <= n;
+  b.classList.add("on"); b.href = m.url;
+  $("#mb-l").textContent = run ? "■ メンテナンス実施中" : "■ メンテナンス予告";
+  $("#mb-m").textContent = `${T.fmtDate(m.start)} ${T.fmtTime(m.start)} 〜 ${T.fmtTime(m.end)}頃`;
+  $("#mb-r").textContent = run ? `終了まで約${T.span(m.end - n, false)}(目安)` : `開始まで ${T.span(m.start - n)}`;
+}
+
+/* ================= ハウジング ================= */
+function renderHousing(n) {
+  const box = $("#h-body"); box.replaceChildren();
+  const cur = T.housingAt(n), last = cur.end - n <= D;
+  box.append(el("div", { class: "phase" }, cur.name, el("small", {}, `${cur.day}/${cur.total}日目`)));
+  box.append(el("div", { class: "note" }, `${T.fmtDate(cur.start)}〜${T.fmtDate(cur.end - 1)}`));
+  box.append(el("div", { class: "big" }, `切り替えまで ${T.span(cur.end - n, false)}`));
+  const bar = el("div", { class: "days", "aria-hidden": "true" });
+  for (let i = 0; i < 9; i++) bar.append(el("i", { class: (i >= 5 ? "r " : "") + (i < cur.cycleDay ? "past " : "") + (i === cur.cycleDay ? "now" : "") }));
+  box.append(bar);
+  if (last) box.append(el("div", { class: "alert" }, cur.kind === "result" ? "結果発表の最終日。当選していたら今日中に購入手続きを" : "応募は今日まで"));
+  const kv = el("div", { class: "kv" });
+  for (const p of T.housingUpcoming(n, 3)) kv.append(el("div", {}, el("span", { class: "k" }, p.name), el("span", {}, `${T.fmtDate(p.start)}〜${T.fmtDate(p.end - 1)}`)));
+  box.append(kv);
+}
+
+/* ================= FCハウス 申込可能までのカウントダウン ================= */
+function fcTimes() {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})/.exec(fcConf.founded || "");
+  if (!m) return null;
+  const founded = T.jst(+m[1], +m[2], +m[3], +m[4], +m[5]);
+  const hours = +fcConf.houseEligibleHours || 720;
+  return { founded, hours, target: founded + hours * H };
+}
+function fcMilestones(from, to) {
+  const t = fcTimes(); if (!t) return [];
+  const out = [];
+  if (t.founded >= from && t.founded < to) out.push({ type: "fc", title: "FC設立", start: t.founded, end: null, place: "", memo: "", milestone: true });
+  if (t.target >= from && t.target < to) out.push({ type: "fc", title: "FCハウス申込 解禁", start: t.target, end: null, place: "", memo: `設立から${t.hours}時間`, milestone: true });
+  return out;
+}
+const p2 = v => String(v).padStart(2, "0");
+let hcdDone = null;
+function renderHouseCountdown(n) {
+  const t = fcTimes(), box = $("#hcd");
+  if (!t) { box.hidden = true; return; }
+  box.hidden = false;
+  const left = t.target - n, done = left <= 0;
+  const num = $("#hcd-num");
+  if (done) num.textContent = "申込可能";
+  else {
+    const d = Math.floor(left / D), h = Math.floor(left % D / H), mi = Math.floor(left % H / MIN), s = Math.floor(left % MIN / 1000);
+    num.replaceChildren(String(d), el("small", {}, "日"), `${p2(h)}:${p2(mi)}:${p2(s)}`);
+  }
+  const pct = Math.min(100, Math.max(0, (n - t.founded) / (t.target - t.founded) * 100));
+  $("#hcd-bar").style.width = pct + "%";
+  const passedH = Math.max(0, Math.floor((n - t.founded) / H));
+  $("#hcd-pct").textContent = done ? `設立から${t.hours}時間が経過しました` : `経過 ${pct.toFixed(1)}%(${Math.min(passedH, t.hours)} / ${t.hours}時間)・残り約${Math.ceil(left / H)}時間`;
+  if (hcdDone === done) return;   // 以下は状態が変わったときだけ描き直す
+  hcdDone = done;
+  box.classList.toggle("done", done);
+  $("#hcd-title").textContent = done ? "FCハウス購入 申込可能" : "FCハウス購入 申込可能まで";
+  $("#hcd-sub").textContent = `FC設立 ${T.fmtDate(t.founded)} ${T.fmtTime(t.founded)}`;
+  const tp = T.parts(t.target);
+  $("#hcd-at").textContent = `申込可能になる日時:${tp.y}.${p2(tp.mo)}.${p2(tp.d)}(${T.weekdayJa(tp.wd)}) ${T.fmtTime(t.target)}`;
+  // 解禁時点の抽選スケジュール
+  const kv = $("#hcd-kv"); kv.replaceChildren();
+  const at = T.housingAt(t.target);
+  let next = T.housingAt(at.end); if (next.kind !== "entry") next = T.housingAt(next.end);
+  kv.append(el("div", {}, el("span", { class: "k" }, "解禁時点の抽選"), el("span", {}, `${at.name} ${at.day}/${at.total}日目`)));
+  if (at.kind === "entry") kv.append(el("div", {}, el("span", { class: "k" }, "その応募期間"), el("span", {}, `〜${T.fmtDate(at.end - 1)}まで${at.day === at.total ? "(最終日)" : ""}`)));
+  kv.append(el("div", {}, el("span", { class: "k" }, at.kind === "entry" ? "次の応募期間" : "最初の応募期間"), el("span", {}, `${T.fmtDate(next.start)}〜${T.fmtDate(next.end - 1)}`)));
+  kv.append(el("div", { class: "note" }, "ほかにFCランクやメンバー数などの条件があります。抽選周期は自動計算のため、ゲーム内でも確認を。"));
+}
+
+/* ================= カレンダー用の予定一覧 ================= */
+const TYPES = [
+  { id: "maint", label: "メンテナンス" },
+  { id: "fc", label: "FC予定" },
+  { id: "event", label: "公式イベント" },
+  { id: "house", label: "ハウジング抽選" },
+  { id: "cycle", label: "定期(リセット等)" },
+];
+let filt = store.get("lct:filters", { maint: true, fc: true, event: true, house: true, cycle: true });
+
+function itemsIn(from, to) {
+  const out = [];
+  for (const m of lode.maintenance) if (m.end > from && m.start < to) out.push({ type: "maint", title: m.title, start: m.start, end: m.end, url: m.url, minor: !m.game });
+  for (const e of lode.events) {
+    if (e.open || e.start == null) continue;
+    const end = e.end ?? e.start + 1;
+    if (end > from && e.start < to) out.push({ type: "event", title: e.title, start: e.start, end: e.end, url: e.url, allDay: !e.end && T.parts(e.start).h === 0 && T.parts(e.start).mi === 0 });
+  }
+  out.push(...T.expandFcEvents(fcList, from, to), ...fcMilestones(from, to));
+  // 定期イベント
+  for (let t = T.dayStart(from); t < to; t += D) {
+    const wd = T.parts(t).wd;
+    if (wd === 2) out.push({ type: "cycle", title: "ウィークリーリセット", start: t + 17 * H });
+    if (wd === 5) out.push({ type: "cycle", title: "ファッションチェック採点開始", start: t + 17 * H });
+    if (wd === 6) out.push({ type: "cycle", title: "ジャンボくじ抽選", start: t + 21 * H });
+  }
+  return out;
+}
+const ORDER = { maint: 0, fc: 1, event: 2, cycle: 3 };
+function dayItems(all, ds) {
+  const de = ds + D;
+  return all.filter(it => filt[it.type] && it.start < de && (it.end ?? it.start + 1) > ds)
+    .sort((a, b) => ORDER[a.type] - ORDER[b.type] || a.start - b.start);
+}
+
+/* ================= カレンダー ================= */
+let view = (() => { const p = T.parts(Date.now()); return { y: p.y, mo: p.mo }; })();
+let selected = T.dayStart(Date.now());
+
+function renderFilters() {
+  const box = $("#filters"); box.replaceChildren();
+  for (const t of TYPES) {
+    const cb = el("input", { type: "checkbox", checked: !!filt[t.id] });
+    cb.addEventListener("change", () => { filt[t.id] = cb.checked; store.set("lct:filters", filt); renderCalendar(); });
+    box.append(el("label", {}, cb, el("span", { class: "sw " + t.id }), t.label));
+  }
+}
+
+function renderCalendar() {
+  const n = Date.now(), today = T.dayStart(n);
+  $("#cal-ym").textContent = `${view.y}.${String(view.mo).padStart(2, "0")}`;
+  const first = T.jst(view.y, view.mo, 1), fw = T.parts(first).wd;
+  const gridStart = first - fw * D;
+  const lastDay = T.jst(view.mo === 12 ? view.y + 1 : view.y, view.mo === 12 ? 1 : view.mo + 1, 1);
+  const weeks = Math.ceil((fw + (lastDay - first) / D) / 7);
+  const gridEnd = gridStart + weeks * 7 * D;
+  const all = itemsIn(gridStart, gridEnd);
+  const cal = $("#cal"); cal.replaceChildren();
+  ["日", "月", "火", "水", "木", "金", "土"].forEach((w, i) => cal.append(el("div", { class: "wh" + (i === 0 ? " sun" : i === 6 ? " sat" : ""), role: "columnheader" }, w)));
+  for (let ds = gridStart; ds < gridEnd; ds += D) {
+    const p = T.parts(ds), inMonth = p.mo === view.mo;
+    const cls = ["day", inMonth ? "" : "out", ds === today ? "today" : "", ds === selected ? "sel" : "", p.wd === 0 ? "sun" : ""].join(" ");
+    const items = dayItems(all, ds);
+    const b = el("button", { class: cls, type: "button", "aria-label": `${p.mo}月${p.d}日 予定${items.length}件` });
+    if (filt.house) {
+      const h = T.housingAt(ds + 12 * H);
+      b.append(el("span", { class: "hs " + h.kind + (h.day === h.total ? " last" : ""), title: `ハウジング:${h.name} ${h.day}/${h.total}日目` }));
+    }
+    b.append(el("span", { class: "num" }, el("b", {}, String(p.d))));
+    const MAX = 4;
+    items.slice(0, MAX).forEach(it => {
+      const isStart = it.start >= ds;
+      const cont = it.type === "event" && !isStart && p.wd !== 0 && p.d !== 1;
+      const time = it.type !== "event" && isStart && !it.allDay ? T.fmtTime(it.start) + " " : "";
+      b.append(el("span", { class: `lb ${it.type}${cont ? " cont" : ""}${it.minor ? " minor" : ""}`, title: it.title }, cont ? "　" : time + it.title));
+    });
+    if (items.length > MAX) b.append(el("span", { class: "lb more" }, `+${items.length - MAX}件`));
+    b.addEventListener("click", () => { selected = ds; renderCalendar(); });
+    cal.append(b);
+  }
+  renderDetail(all);
+}
+
+function itemRow(it, n, ds) {
+  const tagCls = { maint: "m", fc: "fc", event: "on", cycle: "dash" }[it.type];
+  const tagTx = { maint: it.minor ? "メンテ(関連)" : "メンテ", fc: it.sample ? "FC(例)" : "FC", event: "公式", cycle: "定期" }[it.type];
+  let when;
+  if (it.type === "event") when = it.end ? `${T.fmtDate(it.start)} 〜 ${T.fmtDate(it.end)} ${T.fmtTime(it.end)}` : `${T.fmtDate(it.start)}${it.allDay ? "" : " " + T.fmtTime(it.start)}〜`;
+  else when = `${it.allDay ? "終日" : T.fmtTime(it.start)}${it.end ? "〜" + T.fmtTime(it.end) : ""}`;
+  const extra = [];
+  if (it.place) extra.push(`@${it.place}`);
+  if (it.memo) extra.push(it.memo);
+  return el("div", { class: "item" },
+    el("div", { class: "l1" }, el("span", { class: "tag " + tagCls }, tagTx), el("span", {}, when)),
+    el("div", { class: "l2" }, link(it.title, it.url)),
+    extra.length ? el("div", { class: "note" }, extra.join(" — ")) : null);
+}
+
+function renderDetail(all) {
+  const n = Date.now(), ds = selected, p = T.parts(ds);
+  const box = $("#detail"); box.replaceChildren();
+  const h = T.housingAt(ds + 12 * H);
+  box.append(el("h3", { class: "mono", style: "margin:.2rem 0 .3rem;font-weight:400;letter-spacing:.1em" }, `■ ${p.y}.${p.mo}.${p.d}(${T.weekdayJa(p.wd)})`));
+  const items = dayItems(all, ds);
+  if (filt.house) box.append(el("div", { class: "item" }, el("div", { class: "l1" }, el("span", { class: "tag dash" }, "抽選"), el("span", {}, `${h.name} ${h.day}/${h.total}日目`)),
+    h.day === h.total ? el("div", { class: "l2" }, h.kind === "entry" ? "応募の最終日" : "結果発表の最終日(当選者は購入期限)") : null));
+  if (!items.length) box.append(el("div", { class: "empty" }, "この日の予定はありません"));
+  for (const it of items) box.append(itemRow(it, n, ds));
+}
+
+$("#cal-prev").addEventListener("click", () => { view.mo--; if (view.mo < 1) { view.mo = 12; view.y--; } renderCalendar(); });
+$("#cal-next").addEventListener("click", () => { view.mo++; if (view.mo > 12) { view.mo = 1; view.y++; } renderCalendar(); });
+$("#cal-today").addEventListener("click", () => { const p = T.parts(Date.now()); view = { y: p.y, mo: p.mo }; selected = T.dayStart(Date.now()); renderCalendar(); });
+
+/* ================= これからの予定 / 公式イベント ================= */
+function renderUpcoming(n) {
+  const box = $("#upcoming"); box.replaceChildren();
+  const rows = [];
+  for (const m of lode.maintenance) if (m.game && m.end > n && m.start < n + 7 * D)
+    rows.push({ at: m.start, node: el("div", { class: "item" }, el("div", { class: "l1" }, el("span", { class: "tag m" }, m.start <= n ? "実施中" : "メンテ"), el("span", {}, `${T.fmtDate(m.start)} ${T.fmtTime(m.start)}〜${T.fmtTime(m.end)}頃`)), el("div", { class: "l2" }, link(m.title, m.url))) });
+  for (const e of [...T.expandFcEvents(fcList, n - 2 * H, n + 7 * D), ...fcMilestones(n - 2 * H, n + 7 * D)])
+    rows.push({ at: e.start, node: el("div", { class: "item" }, el("div", { class: "l1" }, el("span", { class: "tag fc" }, e.sample ? "FC(例)" : "FC"), el("span", {}, `${T.fmtDate(e.start)} ${e.allDay ? "" : T.fmtTime(e.start)}`), e.start > n && e.start - n < D ? el("span", { class: "soon" }, `あと${T.span(e.start - n, false)}`) : null), el("div", { class: "l2" }, e.title + (e.place ? ` @${e.place}` : ""))) });
+  for (const e of lode.events) {
+    if (e.open || e.start == null) continue;
+    if (e.start > n && e.start < n + 7 * D)
+      rows.push({ at: e.start, node: el("div", { class: "item" }, el("div", { class: "l1" }, el("span", { class: "tag dash" }, "開始"), el("span", {}, T.fmtDate(e.start))), el("div", { class: "l2" }, link(e.title, e.url))) });
+    if (e.end && e.start <= n && e.end > n && e.end - n < 7 * D)
+      rows.push({ at: e.end, node: el("div", { class: "item" }, el("div", { class: "l1" }, el("span", { class: "tag on" }, "まもなく終了"), el("span", {}, `${T.fmtDate(e.end)}まで(あと${T.span(e.end - n, false)})`)), el("div", { class: "l2" }, link(e.title, e.url))) });
+  }
+  rows.sort((a, b) => a.at - b.at);
+  if (!rows.length) box.append(el("div", { class: "empty" }, "7日以内の予定はありません"));
+  rows.slice(0, 7).forEach(r => box.append(r.node));
+}
+function renderEvents(n) {
+  const box = $("#events"); box.replaceChildren();
+  const list = lode.events.filter(e => (e.end ?? (e.start != null ? e.start + D : n + D)) >= n);
+  const rank = e => e.open || (e.start != null && e.start <= n) ? 0 : 1;
+  list.sort((a, b) => rank(a) - rank(b) || ((a.end ?? a.start ?? Infinity) - (b.end ?? b.start ?? Infinity)));
+  if (!list.length) box.append(el("div", { class: "empty" }, loadErr ? "公式データを読み込めませんでした" : "表示できるイベントがありません"));
+  for (const e of list.slice(0, 7)) {
+    let tag, cls, date;
+    if (e.open) { tag = "開催中"; cls = "on"; date = "期間は公式を確認"; }
+    else {
+      date = e.end ? `${T.fmtDateShort(e.start)}〜${T.fmtDateShort(e.end)}` : `${T.fmtDateShort(e.start)}〜`;
+      if (e.start > n) { tag = e.start - n < 2 * D ? "まもなく" : "予定"; cls = "dash"; }
+      else { tag = "開催中"; cls = "on"; if (e.end) date += `(あと${T.span(e.end - n, false)})`; }
+    }
+    box.append(el("div", { class: "item" }, el("div", { class: "l1" }, el("span", { class: "tag " + cls }, tag), el("span", {}, date)), el("div", { class: "l2" }, link(e.title, e.url))));
+  }
+}
+
+/* ================= チェックリスト ================= */
+const DEF = {
+  daily: ["デイリールーレット", "GC納品(調達・補給)", "ミニくじテンダー", "トライブクエスト", "リテイナーベンチャー確認"],
+  weekly: ["ジャンボくじテンダー購入・引換", "ファッションチェック", "カスタムデリバリー", "週制限トークン", "ワンダラーパレット/ウィークリーエリート"],
+};
+let ck = store.get("lct:checklist", null) || { items: { daily: DEF.daily.map((t, i) => ({ id: "d" + i, t })), weekly: DEF.weekly.map((t, i) => ({ id: "w" + i, t })) }, done: {} };
+let ckDay = -1, ckWeek = -1;
+function renderChecklist() {
+  const n = Date.now(); ckDay = T.dailyKey(n); ckWeek = T.weeklyKey(n);
+  for (const kind of ["daily", "weekly"]) {
+    const key = kind === "daily" ? ckDay : ckWeek;
+    const ul = $(kind === "daily" ? "#cl-daily" : "#cl-weekly"); ul.replaceChildren();
+    let done = 0;
+    for (const it of ck.items[kind]) {
+      const on = ck.done[it.id] === key; if (on) done++;
+      const cb = el("input", { type: "checkbox", checked: on });
+      cb.addEventListener("change", () => { if (cb.checked) ck.done[it.id] = key; else delete ck.done[it.id]; store.set("lct:checklist", ck); renderChecklist(); });
+      const x = el("button", { class: "x", type: "button", "aria-label": `${it.t} を削除`, title: "削除" }, "×");
+      x.addEventListener("click", () => { ck.items[kind] = ck.items[kind].filter(v => v.id !== it.id); delete ck.done[it.id]; store.set("lct:checklist", ck); renderChecklist(); });
+      ul.append(el("li", {}, el("label", {}, cb, el("span", {}, it.t)), x));
+    }
+    if (!ck.items[kind].length) ul.append(el("li", { class: "empty" }, "項目がありません"));
+    const total = ck.items[kind].length;
+    $(kind === "daily" ? "#cl-dp" : "#cl-wp").style.width = total ? `${done / total * 100}%` : "0";
+    $(kind === "daily" ? "#cl-dn" : "#cl-wn").textContent = `${done}/${total} 完了`;
+  }
+}
+document.querySelectorAll("form.add").forEach(f => f.addEventListener("submit", ev => {
+  ev.preventDefault();
+  const inp = f.querySelector("input"), t = inp.value.trim(); if (!t) return;
+  ck.items[f.dataset.kind].push({ id: f.dataset.kind[0] + Date.now().toString(36), t });
+  store.set("lct:checklist", ck); inp.value = ""; renderChecklist();
+}));
+
+/* ================= 支援ユニットの通信 ================= */
+let podOff = false; try { podOff = sessionStorage.getItem("lct:pod") === "off"; } catch {}
+$("#pod-x").addEventListener("click", () => { $("#pod").classList.remove("on"); podOff = true; try { sessionStorage.setItem("lct:pod", "off"); } catch {} });
+function podMessages(n) {
+  const msgs = [];
+  const m = lode.maintenance.find(x => x.game && x.end > n && x.start - n <= 2 * D);
+  if (m) msgs.push(m.start <= n ? `報告:メンテナンス実施中。終了予定まで約${T.span(m.end - n, false)}。` : `警告:メンテナンス開始まで ${T.span(m.start - n, false)}。出品とリテイナーの確認を推奨。`);
+  const h = T.housingAt(n);
+  if (h.end - n <= D) msgs.push(h.kind === "entry" ? "報告:ハウジング抽選の応募は本日まで。" : "報告:抽選結果発表の最終日。当選者は本日中に購入手続きを。");
+  const d = T.nextDaily(n) - n; if (d < H) msgs.push(`報告:デイリーリセットまで ${T.span(d, false)}。ルーレットの消化を推奨。`);
+  const j = T.nextJumbo(n) - n; if (j < 3 * H) msgs.push(`報告:ジャンボくじ抽選まで ${T.span(j, false)}。`);
+  const ft = fcTimes();
+  if (ft && ft.target > n && ft.target - n < 3 * D) msgs.push(`報告:FCハウスの申込解禁まで ${T.span(ft.target - n, false)}。`);
+  if (ft && ft.target <= n && n - ft.target < 2 * D) msgs.push("報告:FCハウスの申し込みが可能になりました。");
+  const fc = T.expandFcEvents(fcList, n, n + 6 * H)[0];
+  if (fc) msgs.push(`通達:FC予定「${fc.title}」まで ${T.span(fc.start - n, false)}。`);
+  const left = ck.items.daily.filter(it => ck.done[it.id] !== T.dailyKey(n)).length;
+  if (left && T.parts(n).h >= 20) msgs.push(`提案:デイリーの未完了項目が ${left} 件。`);
+  if (!msgs.length) msgs.push("報告:現在、特記事項なし。良い冒険を。");
+  return msgs;
+}
+let podI = 0, podT = 0;
+function pod() {
+  if (podOff) return;
+  const msgs = podMessages(Date.now());
+  const msg = msgs[podI++ % msgs.length], p = $("#pod-msg"), box = $("#pod");
+  box.classList.add("on");
+  let k = 0; clearInterval(podT); p.textContent = "";
+  podT = setInterval(() => { p.textContent = msg.slice(0, ++k); if (k >= msg.length) clearInterval(podT); }, 35);
+}
+
+/* ================= まとめて描画 ================= */
+function renderAll() {
+  const n = Date.now();
+  renderHousing(n); renderUpcoming(n); renderEvents(n); renderCalendar();
+  const st = $("#status-line");
+  if (lode.updatedAt) st.textContent = `公式データ取得: ${T.fmtDate(lode.updatedAt)} ${T.fmtTime(lode.updatedAt)}(30分ごとに自動更新)` + (loadErr ? ` / 読み込み失敗: ${loadErr}` : "");
+  else st.textContent = loadErr ? `データを読み込めませんでした(${loadErr})` : "データ読み込み中…";
+}
+
+// ナビの現在地
+const secs = ["status", "calendar", "checklist"].map(id => document.getElementById(id));
+const navObs = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+}, { rootMargin: "-40% 0px -55% 0px" });
+secs.forEach(s => s && navObs.observe(s));
+
+renderFilters(); renderChecklist(); renderAll(); tick();
+setInterval(tick, 1000);
+setInterval(() => { const n = Date.now(); renderHousing(n); renderUpcoming(n); renderEvents(n); }, 60000);
+setInterval(load, 15 * MIN);
+setTimeout(pod, 2200); setInterval(pod, 25000);
+load();
+</script>
+</body>
+</html>
